@@ -1,10 +1,126 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Контур роста — демо стратегической сессии</title><link rel="stylesheet" href="demo.css"><script defer src="demo.js"></script></head>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Атлас решений · Стратегическая сессия</title>
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="demo.js"></script>
+</head>
 <body>
-<header class="mast"><a href="./" class="brand">Контур роста<span>Стратегическая сессия</span></a><span class="tag">Синтетическое демо</span></header>
-<main>
-<section class="cover"><div class="eyebrow">СТРАТЕГИЯ МАСТЕРСКОЙ «МАЯК» · 2027</div><h1>Рост с запасом<br>прочности<span>.</span></h1><p>Как увеличить вклад от одного заказа, сохранив сроки и загрузку команды.</p><div class="line"><a href="#decision">Открыть портфель ↓</a><a href="edition.html">Открыть пример издания</a></div></section>
-<section class="layouts"><h2>Как читать стратегию</h2><div class="switch" aria-label="Вариант издания"><button data-mode="editorial" aria-pressed="true">Редакционный журнал</button><button data-mode="atlas" aria-pressed="false">Аналитический атлас</button><button data-mode="story" aria-pressed="false">Дорожная карта-история</button></div><div class="spread" id="spread" aria-live="polite"></div></section>
-<section class="decision" id="decision"><div><div class="eyebrow">РЕШЕНИЕ ВЛАДЕЛЬЦА</div><h2>Выбор портфеля</h2><p>Пилот новой цены и запуск партнёрского канала претендуют на один бюджет. Выберите, что пойдёт в план.</p><fieldset><legend>Гипотезы</legend><label><input type="checkbox" id="price" checked> Пилот новой цены <strong>60 000 ₽</strong></label><label><input type="checkbox" id="channel" checked> Партнёрский канал <strong>120 000 ₽</strong></label></fieldset></div><div class="receipt"><span>Бюджет на запуск</span><strong>150 000 ₽</strong><p id="status" role="status"></p><button id="review">Проверить портфель</button><p hidden id="approved">Портфель укладывается в бюджет. Можно назначить ответственных.</p></div></section>
-</main><footer>Контур роста · демонстрационные данные</footer>
+<header class="mast">
+  <a class="brand" href="#home"><span class="logomark" aria-hidden="true">↗</span>Атлас решений</a>
+  <nav class="top-actions" id="nav" aria-label="Основное меню">
+    <a href="#home">Главная</a><a href="#work">Стратегическая сессия</a><a href="#decision">Портфель</a><a href="#jev">JEV</a>
+  </nav>
+  <small>Демо · 2027</small>
+  <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Меню">☰</button>
+</header>
+<main class="shell">
+  <div id="home">
+    <section class="hero">
+      <div class="hero-text">
+        <span class="eyebrow">Стратегическая сессия · 01 / 05</span>
+        <h1>От вопросов<br>к решениям.</h1>
+        <p>Постройте маршрут развития бизнеса от диагностики и целей до портфеля гипотез и плана действий.</p>
+        <a class="button primary" href="#work">Начать сессию →</a>
+      </div>
+      <img src="01-hero.png" width="1536" height="1024" alt="Оранжевый маршрут на бумажном рельефе">
+    </section>
+    <div class="cards">
+      <section class="panel">
+        <span class="eyebrow">Посмотреть результат</span>
+        <h3>Пример готовой стратегии</h3>
+        <a class="example" href="edition.html">
+          <img src="01-hero.png" width="1536" height="1024" alt="">
+          <span><b>Рост и устойчивость бизнеса</b><span class="muted">Диагностика → гипотезы → план на 2027 год</span><strong>Открыть пример ↗</strong></span>
+        </a>
+      </section>
+      <section class="panel">
+        <span class="eyebrow">Выберите направление</span>
+        <h3>Портфель решений</h3>
+        <div class="actions directions">
+          <button aria-pressed="true">Рост</button><button aria-pressed="false">Эффективность</button><button aria-pressed="false">Устойчивость</button>
+        </div>
+        <p id="focus-copy" class="muted">Выбор можно изменить в ходе сессии.</p>
+      </section>
+    </div>
+    <div class="foot"><span>Атлас решений / стратегическая сессия</span><span>Данные в примере демонстрационные</span></div>
+  </div>
+  <div id="walkthrough" hidden>
+    <nav class="side" aria-label="Ваш маршрут">
+      <b class="eyebrow">Ваш маршрут</b>
+      <a href="#work">01 · Диагностика</a><a href="#goals">02 · Цели на год</a><a href="#jev">03 · Гипотезы</a>
+      <a href="#decision">04 · Ограничения</a><a href="#plan">05 · План действий</a>
+      <a href="edition.html">Готовый пример ↗</a>
+    </nav>
+    <article>
+      <div class="title-row"><div><span class="eyebrow" id="stage"></span><h1 id="page-title" tabindex="-1"></h1></div>
+        <div><small id="meter-label"></small><progress max="5" aria-labelledby="meter-label"></progress></div>
+      </div>
+      <section id="work" hidden>
+        <div class="workgrid">
+          <div class="panel">
+            <h3>Профиль компании</h3>
+            <span class="status" id="filled">✓ Заполнено · 4 из 5 полей</span>
+            <div class="fact"><span>Компания</span><b>Мастерская «Маяк»</b><small>Учебная карточка</small></div>
+            <div class="fact"><span>Город</span><b>Екатеринбург</b><small>Профиль компании</small></div>
+            <div class="fact"><span>Отрасль</span><b>Ремонт оборудования</b><small>Ответ владельца</small></div>
+            <div class="fact"><span>Выручка за 12 месяцев</span><b>8,2 млн ₽</b><small>Управленческий отчёт · демо</small></div>
+            <div class="fact"><span>Цель на 2027</span><b class="pending" id="target">Требует уточнения</b><small>Ответ владельца</small></div>
+          </div>
+          <div class="panel source">
+            <h3>Источник значения</h3><span class="eyebrow">Финансы мастерской</span>
+            <div class="document"><b>Отчёт о прибылях и убытках</b><small>Декабрь 2025 — ноябрь 2026</small><a target="_blank" rel="noopener" href="edition.html#baseline">Открыть показатели ↗</a></div>
+            <p class="muted small">За этот период мастерская получила 8,2 млн ₽ выручки и 1,2 млн ₽ прибыли.</p>
+          </div>
+        </div>
+        <div class="panel question">
+          <span class="eyebrow">✦ Вопрос помощника</span><h3>Какой ориентир на 2027 год реалистичен?</h3>
+          <p id="goal-copy"></p><div class="actions targets"><button>1,47 млн ₽</button><button>1,68 млн ₽</button><button>1,90 млн ₽</button></div>
+        </div>
+      </section>
+      <section id="goals" class="panel" hidden>
+        <span class="eyebrow">Годовая прибыль</span><h2 id="goal-heading"></h2>
+        <p id="gap"></p><p>Проверим, как изменится вклад от срочных заказов с новым тарифом.</p>
+        <div class="actions"><a href="#jev" class="button primary">Проверить гипотезу →</a><a href="#work">Изменить цель</a></div>
+      </section>
+      <section id="jev" hidden>
+        <p class="muted">Решение остаётся за собственником.</p>
+        <div class="panel"><span class="eyebrow">✦ Гипотеза H1</span><h3>Новый тариф за срочность увеличит вклад от заказа</h3>
+          <p class="muted">Нужно проверить, сколько клиентов готовы доплатить за скорость выезда.</p></div>
+        <div class="panel"><span class="eyebrow">Журнал обращений · демо</span>
+          <blockquote>В учебных данных часть обращений касается платного срочного выезда.</blockquote>
+          <small>Октябрь–ноябрь 2026 · <a target="_blank" rel="noopener" href="edition.html#sources">Открыть источник</a></small></div>
+        <div class="panel"><span class="eyebrow">Решение владельца</span><h3>Подтверждает ли фрагмент гипотезу?</h3>
+          <div class="actions verdicts"><button>Подтверждает</button><button>Противоречит</button><button>Недостаточно данных</button></div>
+          <p class="muted small" id="verdict" aria-live="polite">Учебный пример проверки JEV. Сопоставьте утверждение с цитатой.</p>
+          <a class="button primary" href="#decision">Перейти к портфелю →</a></div>
+      </section>
+      <section id="plan" class="panel" hidden>
+        <span class="eyebrow">Решения сессии</span><h2>План мастерской</h2><div id="summary"></div>
+        <div class="actions"><a href="edition.html" target="_blank" rel="noopener" class="button primary">Открыть пример отчёта ↗</a><a href="#decision">Изменить портфель</a></div>
+        <p class="small muted">В готовом примере владелец выбрал пилот новой цены и цель 1,68 млн ₽. Ваши решения показаны выше и хранятся до перезагрузки страницы.</p>
+      </section>
+      <div class="bottom"><a href="#home">Главная</a><a href="#work">Профиль</a><a href="#jev">Гипотезы</a><a href="#decision">Портфель</a><a href="#plan">План</a></div>
+    </article>
+  </div>
+  <section class="decision" id="decision">
+    <div><span class="eyebrow">Решение владельца</span><h2>Выбор портфеля</h2>
+    <p>Пилот новой цены и запуск партнёрского канала претендуют на один бюджет. Выберите, что пойдёт в план.</p>
+    <fieldset><legend>Гипотезы</legend>
+      <label><input id="price" type="checkbox" checked> Пилот новой цены <strong>60 000 ₽</strong></label>
+      <label><input id="channel" type="checkbox" checked> Партнёрский канал <strong>120 000 ₽</strong></label>
+    </fieldset></div>
+    <div class="panel receipt"><span>Бюджет на запуск</span><strong>150 000 ₽</strong><p id="status" role="status"></p><button id="review" class="primary">Проверить портфель</button>
+      <div id="approved" hidden><p>Портфель укладывается в бюджет. Можно назначить ответственных.</p><a href="#plan">Перейти к плану →</a></div>
+    </div>
+  </section>
+  <section class="layouts"><h2>Как читать стратегию</h2>
+    <div class="switch" aria-label="Вариант издания"><button data-mode="editorial" aria-pressed="true">Редакционный журнал</button><button data-mode="atlas" aria-pressed="false">Аналитический атлас</button><button data-mode="story" aria-pressed="false">Дорожная карта-история</button></div>
+    <div class="spread panel" id="spread" aria-live="polite"></div>
+    <a href="edition.html">Открыть пример готовой стратегии ↗</a>
+  </section>
+</main>
 </body></html>
