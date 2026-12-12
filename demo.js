@@ -24,7 +24,11 @@ function check(review = false) {
   const excess = spend - 150000;
   budgetStatus.classList.toggle("invalid", excess > 0);
   budgetStatus.textContent = excess > 0 ? "Перерасход " + rub(excess) + ". Измените состав портфеля." : (spend ? "На проекты " + rub(spend) + " · резерв " + rub(-excess) : "Выберите хотя бы одну гипотезу.");
-  result.hidden = !(review && spend && excess <= 0);
+  const hours = Number(price.checked)*50 + Number(channel.checked)*90;
+  document.querySelector("#month-check").textContent = "В месяц запуска доступно 100 000 ₽ и 60 ч. Нужно "+rub(spend)+" и "+hours+" ч."+
+    (hours>60?" Пересмотрите загрузку и бюджет.":"");
+  result.hidden = !(spend && excess <= 0 && hours<=60 && spend<=100000);
+  if (review && !result.hidden) result.querySelector("a").focus();
 }
 [price, channel].forEach(input => input.addEventListener("change", () => check()));
 document.querySelector("#review").addEventListener("click", () => check(true));
@@ -39,6 +43,7 @@ const focusNotes = [
 ];
 const $ = selector => document.querySelector(selector);
 let chosenGoal = null;
+let goalGap = null;
 let verdict = "";
 const menu = $("#menu");
 menu.onclick = () => menu.setAttribute("aria-expanded",String(menu.getAttribute("aria-expanded") !== "true"));
@@ -56,12 +61,13 @@ options(".directions", index => {
 $("#goal-copy").textContent = focusNotes[0];
 options(".targets", (index,title) => {
   chosenGoal = title;
+  goalGap = [270000,480000,700000][index];
   $("#target").textContent = title;
   $("#target").className = "good";
   $("#filled").textContent = "✓ Заполнено · 5 из 5 полей";
   $("#goal-heading").textContent = "С 1,2 млн ₽ до "+title;
   $("#gap").textContent = "Необходимый прирост за год — "+rub([270000,480000,700000][index])+".";
-  location.hash = "goals";
+  if (!restoring) location.hash = "goals";
 });
 options(".verdicts", (_,title) => {
   verdict = title;
@@ -71,7 +77,24 @@ function showPlan() {
   const portfolio = price.checked && channel.checked ? "Превышен бюджет, пересмотрите выбор" :
     price.checked ? "Сравнить новую и обычную цену за 6 недель" :
     channel.checked ? "Привлечь 20 обращений через партнёра" : "Проекты пока не выбраны";
+  const launch = price.checked && !channel.checked;
   const list = $("#summary");
+  const next = $("#next-actions");
+  next.replaceChildren();
+  const lines = launch ? [
+    "Ответственный · руководитель сервиса",
+    "До 7 января сформировать контрольную группу и записать исходную конверсию.",
+    "31 января проверить расходы и сравнить вклад на заказ у двух групп.",
+    "1 апреля решить, расширять ли пилот. Остановить при росте очереди или потере 5 п. п. конверсии.",
+    "Расчёт за 2027 год при базовом спросе · один месяц запуска, затем −30 000 ₽ и десять месяцев по 90 000 ₽. Прирост прибыли 870 000 ₽ без вычета разовых вложений.",
+    goalGap===null ? "Выберите цель в профиле для расчёта разрыва." : "Осталось покрыть "+rub(Math.max(0,goalGap-870000))+".",
+    "Значения прогнозные. Прежде чем расширять пилот, сверить результат с реальными заказами."
+  ] : ["Вернитесь в портфель и сверьте месячные лимиты. Бюджет на запуск 100 000 ₽ и 60 часов команды. До согласования ресурса проект остаётся в черновике."];
+  for (const text of lines) {
+    const field = document.createElement("p");
+    field.textContent = text;
+    next.append(field);
+  }
   list.replaceChildren();
   for (const [label,text] of [["Направление",$(".directions [aria-pressed=true]").textContent],
     ["Цель по прибыли",chosenGoal || "Выберите цель в профиле"],["Оценка источника",verdict || "Ожидает решения"],
@@ -86,6 +109,43 @@ function showPlan() {
     list.append(row);
   }
 }
+$("#save-plan").onclick = () => {
+  const doc = document.implementation.createHTMLDocument("Мастерская «Маяк» · учебный план");
+  doc.head.insertAdjacentHTML("afterbegin",'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{max-width:760px;background:#f7f3eb;color:#26241f;margin:6vw auto;padding:20px;font:17px/1.5 Arial,sans-serif;overflow-wrap:anywhere}h2{font-size:36px;margin-top:8px}.fact{display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:12px 0;border-bottom:1px solid #e6dbcc}span{color:#a44106}</style>');
+  doc.documentElement.lang = "ru";
+  const label = doc.createElement("span");
+  label.textContent = "Атлас решений · 2027 · учебный черновик";
+  doc.body.append(label,$("#plan h2").cloneNode(true),$("#summary").cloneNode(true),$("#next-actions").cloneNode(true));
+  const file = new Blob(["<!doctype html>",doc.documentElement.outerHTML],{type:"text/html;charset=utf-8"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "atlas-plan.html";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+function remember() {
+  const selected = group => [...document.querySelectorAll(group+" button")].findIndex(x=>x.getAttribute("aria-pressed")==="true");
+  try { sessionStorage.setItem("atlas-demo",JSON.stringify({
+    price:price.checked,channel:channel.checked,direction:selected(".directions"),target:selected(".targets"),decision:selected(".verdicts")
+  })); } catch {}
+}
+function restore() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("atlas-demo"));
+    if (!saved) return;
+    const url = location.href;
+    price.checked = saved.price===true; channel.checked = saved.channel===true;
+    check();
+    for (const [group,i] of [[".directions",saved.direction],[".targets",saved.target],[".verdicts",saved.decision]]) {
+      if (Number.isInteger(i) && i>=0) document.querySelectorAll(group+" button")[i]?.click();
+    }
+    if (location.href!==url) history.replaceState(null,"",url);
+  } catch {}
+}
+let restoring = true;
+restore();
+restoring = false;
+document.addEventListener("click",remember);
 function route() {
   const hash = location.hash.slice(1);
   const page = pages.includes(hash) ? hash : "home";

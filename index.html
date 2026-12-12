@@ -100,8 +100,10 @@
       </section>
       <section id="plan" class="panel" hidden>
         <span class="eyebrow">Решения сессии</span><h2>План мастерской</h2><div id="summary"></div>
-        <div class="actions"><a href="edition.html" target="_blank" rel="noopener" class="button primary">Открыть пример отчёта ↗</a><a href="#decision">Изменить портфель</a></div>
-        <p class="small muted">В готовом примере владелец выбрал пилот новой цены и цель 1,68 млн ₽. Ваши решения показаны выше и хранятся до перезагрузки страницы.</p>
+        <div id="next-actions" class="question panel"></div>
+        <div class="actions"><button id="save-plan" class="primary">Скачать свой план</button><a href="#decision">Изменить портфель</a>
+        <a href="edition.html#decision" target="_blank" rel="noopener">Пример полного отчёта ↗</a></div>
+        <p class="small muted">В готовом примере владелец выбрал пилот новой цены и цель 1,68 млн ₽. Выбор в учебной сессии сохраняется в этой вкладке.</p>
       </section>
       <div class="bottom"><a href="#home">Главная</a><a href="#work">Профиль</a><a href="#jev">Гипотезы</a><a href="#decision">Портфель</a><a href="#plan">План</a></div>
     </article>
@@ -113,7 +115,7 @@
       <label><input id="price" type="checkbox" checked> Пилот новой цены <strong>60 000 ₽</strong></label>
       <label><input id="channel" type="checkbox" checked> Партнёрский канал <strong>120 000 ₽</strong></label>
     </fieldset></div>
-    <div class="panel receipt"><span>Бюджет на запуск</span><strong>150 000 ₽</strong><p id="status" role="status"></p><button id="review" class="primary">Проверить портфель</button>
+    <div class="panel receipt"><span>Бюджет на запуск</span><strong>150 000 ₽</strong><p id="status" role="status"></p><p class="small" id="month-check"></p><a href="edition.html#compare" target="_blank" rel="noopener">Сравнить варианты ↗</a><button id="review" class="primary">Проверить портфель</button>
       <div id="approved" hidden><p>Портфель укладывается в бюджет. Можно назначить ответственных.</p><a href="#plan">Перейти к плану →</a></div>
     </div>
   </section>
